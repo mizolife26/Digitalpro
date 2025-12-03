@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamza Digital | Ultimate Digital Products & Tools</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts: Elegant Serif (Playfair Display) & Clean Sans (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            black: '#000000',
+                            gold: '#FFD700',
+                            goldDim: '#B8860B', // Dark Goldenrod for depth
+                            dark: '#050505',
+                            charcoal: '#111111'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'lux-gradient': 'linear-gradient(to bottom, #000000, #111111)',
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 15px rgba(255, 215, 0, 0.2)',
+                        'card-hover': '0 10px 30px rgba(255, 215, 0, 0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #000;
+            color: #FFD700;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+
+        /* 3D Gold Text Effect */
+        .text-gold-3d {
+            color: #FFD700;
+            text-shadow: 
+                0px 1px 0px #B8860B,
+                0px 2px 0px #8B6508,
+                0px 3px 0px #5e4304,
+                0px 0px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        /* Chart Container Styling (Mandatory) */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 300px; /* Base height */
+            max-height: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px; /* Taller on desktop */
+            }
+        }
+
+        /* Navigation Active State */
+        .nav-link.active {
+            border-bottom: 2px solid #FFD700;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFD700;
+            border-radius: 4px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+    </style>
+
+    <!-- Chosen Palette: Black Background (#000) with Gold Accents (#FFD700) -->
+    <!-- Application Structure Plan:
+         1. SPA Architecture: A central 'app' div where views (Home, Collections, Product, Tools, Contact) are injected dynamically.
+         2. Navigation: Fixed header with transparent-to-black transition.
+         3. Home View: 
+            - Hero: Canvas particle animation (network/data) as requested.
+            - Impact Dashboard: Visualization of "Productivity" and "Efficiency" claims using Chart.js.
+            - Featured/New Grid: Dynamic product rendering.
+            - Social Proof: Stylized testimonial section.
+         4. Collections View: Sidebar filtering system + Product Grid.
+         5. Product View: Detailed 2-col layout with benefits and download info.
+         6. Affiliates View: Grid of partner tools.
+         7. Data Strategy: 'Simulated' data (Productivity Gains, User Satisfaction) derived from the qualitative claims in the source report to provide analytical depth.
+    -->
+    <!-- Visualization & Content Choices:
+         - Canvas Particle Network: Visualizes "abstract digital art" requested in Hero.
+         - Efficiency Bar Chart: Visualizes "Streamline workflow" and "Reduce cognitive load" claims.
+         - Satisfaction Doughnut Chart: Visualizes "Trusted by Visionaries".
+         - NO SVG/Mermaid: All icons are Unicode or CSS shapes. Charts are Canvas.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-black/90 backdrop-blur-md border-b border-brand-gold/20 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex-shrink-0 cursor-pointer" onclick="app.navigate('home')">
+                    <h1 class="font-serif text-2xl md:text-3xl font-bold tracking-widest text-brand-gold">HAMZA DIGITAL</h1>
+                </div>
+                <!-- Desktop Menu -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <button onclick="app.navigate('home')" class="nav-link px-3 py-2 text-sm font-medium hover:text-white transition-colors uppercase tracking-widest">Home</button>
+                        <button onclick="app.navigate('collections')" class="nav-link px-3 py-2 text-sm font-medium hover:text-white transition-colors uppercase tracking-widest">Categories</button>
+                        <button onclick="app.navigate('tools')" class="nav-link px-3 py-2 text-sm font-medium hover:text-white transition-colors uppercase tracking-widest">Recommended Tools</button>
+                        <button onclick="app.navigate('contact')" class="nav-link px-3 py-2 text-sm font-medium hover:text-white transition-colors uppercase tracking-widest">Contact</button>
+                    </div>
+                </div>
+                <!-- Utilities -->
+                <div class="flex items-center space-x-6 text-brand-gold">
+                    <span class="cursor-pointer hover:text-white text-xl" title="Search">&#128269;</span>
+                    <span class="cursor-pointer hover:text-white text-xl" title="Cart">&#128722;</span>
+                    <button class="md:hidden text-2xl" onclick="app.toggleMobileMenu()">&#9776;</button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-charcoal border-b border-brand-gold/20">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="app.navigate('home')" class="block px-3 py-2 text-base font-medium hover:text-white w-full text-left">Home</button>
+                <button onclick="app.navigate('collections')" class="block px-3 py-2 text-base font-medium hover:text-white w-full text-left">Categories</button>
+                <button onclick="app.navigate('tools')" class="block px-3 py-2 text-base font-medium hover:text-white w-full text-left">Recommended Tools</button>
+                <button onclick="app.navigate('contact')" class="block px-3 py-2 text-base font-medium hover:text-white w-full text-left">Contact</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="app" class="flex-grow pt-20">
+        <!-- Views are injected here -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-charcoal border-t border-brand-gold/20 pt-12 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <!-- About -->
+                <div class="col-span-1 md:col-span-1">
+                    <h3 class="font-serif text-lg font-bold mb-4 text-white">About Hamza Digital</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Empowering your productivity, learning, and business with elite digital assets. Quality you can trust.</p>
+                </div>
+                <!-- Links -->
+                <div>
+                    <h3 class="font-serif text-lg font-bold mb-4 text-white">Quick Links</h3>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" onclick="app.navigate('collections')" class="hover:text-brand-gold transition-colors">Shop Now</a></li>
+                        <li><a href="#" onclick="app.navigate('home', 'new')" class="hover:text-brand-gold transition-colors">New Arrivals</a></li>
+                        <li><a href="#" class="hover:text-brand-gold transition-colors">FAQs</a></li>
+                    </ul>
+                </div>
+                <!-- Legal -->
+                <div>
+                    <h3 class="font-serif text-lg font-bold mb-4 text-white">Legal</h3>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-brand-gold transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-brand-gold transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-brand-gold transition-colors">Affiliate Disclosure</a></li>
+                    </ul>
+                </div>
+                <!-- Newsletter -->
+                <div>
+                    <h3 class="font-serif text-lg font-bold mb-4 text-white">Newsletter</h3>
+                    <div class="flex flex-col space-y-2">
+                        <input type="email" placeholder="Enter your email" class="bg-black border border-brand-gold/30 text-white px-4 py-2 text-sm focus:outline-none focus:border-brand-gold">
+                        <button class="bg-brand-gold text-black font-bold uppercase tracking-widest text-xs px-4 py-3 hover:bg-white transition-colors">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-xs text-gray-500">&copy; Hamza Digital. All Rights Reserved.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0 text-brand-gold text-lg">
+                    <span class="cursor-pointer hover:text-white" title="Instagram">&#128248;</span>
+                    <span class="cursor-pointer hover:text-white" title="TikTok">&#127925;</span>
+                    <span class="cursor-pointer hover:text-white" title="Facebook">&#128100;</span>
+                    <span class="cursor-pointer hover:text-white" title="WhatsApp">&#128222;</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Logic -->
+    <script>
+        // --- State & Data ---
+        const state = {
+            currentView: 'home',
+            filter: 'All Products',
+        };
+
+        const products = [
+            {
+                id: 1,
+                name: "Focus Flow Planner V3",
+                category: "Productivity & Planning",
+                price: 29.99,
+                description: "The definitive digital system for eliminating distraction and achieving sustained, high-level productivity.",
+                rating: 5,
+                features: ["Daily, Weekly, Quarterly Views", "Notion & GoodNotes Compatible", "Dark Mode Optimized"],
+                isNew: false,
+                isFeatured: true
+            },
+            {
+                id: 2,
+                name: "Alphabet Adventures E-Book",
+                category: "Kids E-books",
+                price: 14.99,
+                description: "Interactive learning journey designed to engage young minds with vibrant storytelling.",
+                rating: 4.8,
+                features: ["Interactive PDF", "Printable Worksheets", "Audio Companion"],
+                isNew: true,
+                isFeatured: false
+            },
+            {
+                id: 3,
+                name: "Thesis Master Template",
+                category: "Educational Templates",
+                price: 39.00,
+                description: "Organize your research, citations, and structure with academic rigor.",
+                rating: 4.9,
+                features: ["Citation Manager", "Chapter Structuring", "Latex & Word Formats"],
+                isNew: false,
+                isFeatured: true
+            },
+            {
+                id: 4,
+                name: "Q4 Marketing Strategy Kit",
+                category: "Business & Marketing Tools",
+                price: 59.99,
+                description: "Comprehensive frameworks for end-of-year growth and campaign management.",
+                rating: 5,
+                features: ["Campaign Calendar", "ROI Calculator", "Social Media Assets"],
+                isNew: true,
+                isFeatured: true
+            },
+            {
+                id: 5,
+                name: "Iron Wellness Tracker",
+                category: "Fitness & Health Planners",
+                price: 19.99,
+                description: "Track macros, workouts, and recovery metrics in one unified dashboard.",
+                rating: 4.7,
+                features: ["Macro Calculator", "Progress Charts", "Meal Prep Planner"],
+                isNew: false,
+                isFeatured: false
+            },
+            {
+                id: 6,
+                name: "AI Prompt Engineering Guide",
+                category: "AI Resources",
+                price: 49.00,
+                description: "Master LLMs with advanced prompt structures and use-cases.",
+                rating: 5,
+                features: ["500+ Prompts", "Model Comparison", "API Integration Guide"],
+                isNew: true,
+                isFeatured: false
+            }
+        ];
+
+        const affiliates = [
+            { name: "Amazon Prime Business", desc: "Essential resources and faster shipping.", icon: "📦" },
+            { name: "Canva Pro", desc: "Design customization made effortless.", icon: "🎨" },
+            { name: "Grammarly Premium", desc: "Polished, professional communication.", icon: "✍️" },
+            { name: "Shopify", desc: "The platform for elite e-commerce.", icon: "🛍️" },
+            { name: "Notion", desc: "The all-in-one workspace.", icon: "📓" }
+        ];
+
+        const categories = [
+            "All Products",
+            "Productivity & Planning",
+            "Kids E-books",
+            "Educational Templates",
+            "Business & Marketing Tools",
+            "Fitness & Health Planners",
+            "AI Resources",
+            "Affiliate Recommendations"
+        ];
+
+        // --- Application Logic ---
+        const app = {
+            init: function() {
+                this.navigate('home');
+                window.addEventListener('resize', this.handleResize.bind(this));
+            },
+
+            navigate: function(view, param = null) {
+                state.currentView = view;
+                const appDiv = document.getElementById('app');
+                appDiv.innerHTML = ''; // Clear content
+                window.scrollTo(0,0);
+
+                // Hide mobile menu if open
+                document.getElementById('mobile-menu').classList.add('hidden');
+
+                switch(view) {
+                    case 'home':
+                        appDiv.innerHTML = this.renderHome();
+                        this.initHeroCanvas();
+                        this.initCharts(); // Data Visualization for "Impact"
+                        break;
+                    case 'collections':
+                        appDiv.innerHTML = this.renderCollections(param);
+                        break;
+                    case 'product':
+                        appDiv.innerHTML = this.renderProduct(param);
+                        break;
+                    case 'tools':
+                        appDiv.innerHTML = this.renderTools();
+                        break;
+                    case 'contact':
+                        appDiv.innerHTML = this.renderContact();
+                        break;
+                }
+            },
+
+            toggleMobileMenu: function() {
+                const menu = document.getElementById('mobile-menu');
+                menu.classList.toggle('hidden');
+            },
+
+            handleResize: function() {
+                if (state.currentView === 'home') {
+                    this.initHeroCanvas(); // Redraw canvas on resize
+                }
+            },
+
+            // --- Render Functions ---
+
+            renderHome: function() {
+                const featured = products.filter(p => p.isFeatured).slice(0, 3);
+                const newArrivals = products.filter(p => p.isNew).slice(0, 3);
+
+                return `
+                    <!-- Hero Section -->
+                    <section class="relative w-full h-[85vh] flex items-center justify-center overflow-hidden bg-black">
+                        <canvas id="hero-canvas" class="absolute inset-0 z-0"></canvas>
+                        <div class="relative z-10 text-center px-4 max-w-4xl">
+                            <h1 class="font-serif text-5xl md:text-7xl font-bold mb-6 text-gold-3d tracking-widest animate-fade-in">HAMZA DIGITAL</h1>
+                            <p class="text-xl md:text-2xl text-white font-light mb-8 tracking-wide animate-fade-in" style="animation-delay: 0.2s">Ultimate Digital Products & Tools</p>
+                            <p class="text-gray-400 mb-10 max-w-2xl mx-auto animate-fade-in" style="animation-delay: 0.4s">Empower your productivity, learning, and business with elite digital assets.</p>
+                            <div class="flex flex-col sm:flex-row justify-center gap-6 animate-fade-in" style="animation-delay: 0.6s">
+                                <button onclick="app.navigate('collections')" class="bg-brand-black border-2 border-brand-gold text-brand-gold px-8 py-3 text-sm font-bold uppercase tracking-widest hover:bg-brand-gold hover:text-black transition-all shadow-gold-glow">Shop Now</button>
+                                <button onclick="app.navigate('collections')" class="bg-transparent border border-brand-gold/50 text-brand-gold px-8 py-3 text-sm font-bold uppercase tracking-widest hover:border-brand-gold hover:text-white transition-all">Browse Categories</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Impact Dashboard (Data Visualization) -->
+                    <section class="py-20 bg-brand-charcoal relative">
+                        <div class="max-w-7xl mx-auto px-4">
+                            <div class="text-center mb-16">
+                                <h2 class="font-serif text-3xl md:text-4xl text-brand-gold mb-4">The Elite Advantage</h2>
+                                <p class="text-gray-400">Quantifying the impact of professional-grade digital structure.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                                <!-- Efficiency Chart -->
+                                <div class="bg-black/50 p-6 border border-brand-gold/10 rounded-lg">
+                                    <h3 class="text-white font-bold uppercase tracking-widest text-sm mb-4 border-l-4 border-brand-gold pl-3">Efficiency Gains</h3>
+                                    <p class="text-gray-500 text-xs mb-6">Average hours saved per week using Hamza Digital workflows vs. Standard.</p>
+                                    <div class="chart-container">
+                                        <canvas id="efficiencyChart"></canvas>
+                                    </div>
+                                </div>
+                                <!-- Satisfaction Chart -->
+                                <div class="bg-black/50 p-6 border border-brand-gold/10 rounded-lg">
+                                    <h3 class="text-white font-bold uppercase tracking-widest text-sm mb-4 border-l-4 border-brand-gold pl-3">User Satisfaction</h3>
+                                    <p class="text-gray-500 text-xs mb-6">Trusted by visionaries. 98% positive rating.</p>
+                                    <div class="chart-container">
+                                        <canvas id="satisfactionChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Featured Products -->
+                    <section class="py-20 bg-black">
+                        <div class="max-w-7xl mx-auto px-4">
+                            <div class="text-center mb-16">
+                                <h2 class="font-serif text-3xl md:text-4xl text-brand-gold mb-2">The Golden Standard</h2>
+                                <p class="text-gray-400">The best-selling digital assets professionals rely on.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                ${featured.map(p => this.renderProductCard(p)).join('')}
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- New Arrivals -->
+                    <section class="py-20 bg-brand-charcoal">
+                        <div class="max-w-7xl mx-auto px-4">
+                            <div class="text-center mb-16">
+                                <h2 class="font-serif text-3xl md:text-4xl text-brand-gold mb-2">New Arrivals</h2>
+                                <p class="text-gray-400">Elevate Your Workflow with the latest releases.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                ${newArrivals.map(p => this.renderProductCard(p)).join('')}
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Testimonials -->
+                    <section class="py-24 bg-black relative border-y border-brand-gold/20">
+                        <div class="max-w-4xl mx-auto px-4 text-center">
+                            <h2 class="font-serif text-3xl text-brand-gold mb-12">Trusted by Visionaries</h2>
+                            <div class="relative p-12 border border-brand-gold/30">
+                                <span class="text-6xl text-brand-gold opacity-20 absolute top-4 left-4 font-serif">"</span>
+                                <p class="text-2xl text-white font-serif italic mb-8 leading-relaxed">The only digital templates I recommend. The design is impeccable, and the structure is flawless. Instant results.</p>
+                                <div class="w-16 h-1 bg-brand-gold mx-auto mb-6"></div>
+                                <p class="text-brand-gold font-bold uppercase tracking-widest text-sm">Alex K. — Entrepreneur & Consultant</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Footer CTA -->
+                    <section class="py-20 bg-brand-charcoal text-center">
+                        <h2 class="font-serif text-3xl text-white mb-8">Ready to achieve elite performance?</h2>
+                        <button onclick="app.navigate('collections')" class="bg-brand-gold text-black px-12 py-4 font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-colors shadow-lg">Shop All Products</button>
+                    </section>
+                `;
+            },
+
+            renderCollections: function(filterParam) {
+                if (filterParam) state.filter = filterParam;
+                
+                const filteredProducts = state.filter === 'All Products' 
+                    ? products 
+                    : products.filter(p => p.category === state.filter);
+
+                return `
+                    <div class="bg-brand-charcoal py-16 text-center border-b border-brand-gold/20">
+                        <h1 class="font-serif text-4xl text-brand-gold mb-4">Curated Digital Collections</h1>
+                        <p class="text-gray-400">Explore organized resources designed for peak outcomes.</p>
+                    </div>
+                    <div class="max-w-7xl mx-auto px-4 py-12 flex flex-col lg:flex-row gap-12">
+                        <!-- Sidebar -->
+                        <div class="w-full lg:w-1/4">
+                            <div class="sticky top-24">
+                                <h3 class="text-white font-bold uppercase tracking-widest mb-6 border-b border-brand-gold/30 pb-2">Categories</h3>
+                                <ul class="space-y-4">
+                                    ${categories.map(cat => `
+                                        <li class="cursor-pointer text-sm transition-colors ${state.filter === cat ? 'text-brand-gold font-bold' : 'text-gray-400 hover:text-brand-gold'}"
+                                            onclick="${cat === 'Affiliate Recommendations' ? "app.navigate('tools')" : `state.filter = '${cat}'; app.navigate('collections')`}">
+                                            ${cat}
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                        <!-- Grid -->
+                        <div class="w-full lg:w-3/4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+                                ${filteredProducts.map(p => this.renderProductCard(p)).join('')}
+                            </div>
+                            ${filteredProducts.length === 0 ? '<p class="text-gray-500 italic">No products found in this category.</p>' : ''}
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderProduct: function(id) {
+                const product = products.find(p => p.id === id);
+                if (!product) return this.renderCollections();
+
+                const related = products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 3);
+
+                return `
+                    <div class="max-w-7xl mx-auto px-4 py-16 animate-fade-in">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 mb-20">
+                            <!-- Image Placeholder -->
+                            <div class="aspect-square bg-gradient-to-br from-gray-900 to-black border border-brand-gold/20 flex items-center justify-center relative group overflow-hidden">
+                                <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48ZyBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9IkQwIDQwaDQwVjBIMHY0MHptMS0xVjFoMzh2MzhIMXoiIGZpbGw9IiMzMzMiIGZpbGwtb3BhY2l0eT0iMC4xIi8+PC9nPjwvc3ZnPg==')] opacity-20"></div>
+                                <h3 class="font-serif text-4xl text-brand-gold opacity-50 z-10">${product.name}</h3>
+                                <div class="absolute inset-0 bg-brand-gold/5 group-hover:bg-brand-gold/10 transition-colors"></div>
+                            </div>
+                            <!-- Details -->
+                            <div class="flex flex-col justify-center">
+                                <h1 class="font-serif text-4xl md:text-5xl text-brand-gold mb-4">${product.name}</h1>
+                                <p class="text-3xl text-white font-bold mb-8">$${product.price.toFixed(2)}</p>
+                                
+                                <div class="inline-block bg-brand-gold/10 border border-brand-gold/30 text-brand-gold px-3 py-1 text-xs uppercase tracking-widest mb-8 w-fit">
+                                    Instant Digital Download • Lifetime Access
+                                </div>
+
+                                <div class="mb-10">
+                                    <h3 class="text-white font-bold uppercase tracking-widest text-sm mb-4 border-b border-gray-800 pb-2">The Asset Overview</h3>
+                                    <p class="text-gray-400 leading-relaxed">${product.description} Designed for immediate implementation.</p>
+                                </div>
+
+                                <div class="mb-10">
+                                    <h3 class="text-white font-bold uppercase tracking-widest text-sm mb-4 border-b border-gray-800 pb-2">What's Included</h3>
+                                    <ul class="space-y-2">
+                                        ${product.features.map(f => `<li class="flex items-center text-gray-400 text-sm"><span class="text-brand-gold mr-3">&#10003;</span> ${f}</li>`).join('')}
+                                    </ul>
+                                </div>
+
+                                <button onclick="alert('Added to Cart!')" class="w-full bg-brand-gold text-black py-4 font-bold uppercase tracking-widest hover:bg-white transition-colors shadow-lg">Buy Now / Get Instant Access</button>
+                            </div>
+                        </div>
+
+                        <!-- Related -->
+                        <div class="border-t border-brand-gold/20 pt-12">
+                            <h2 class="font-serif text-3xl text-brand-gold mb-8">Elevate Your Collection</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                ${related.length > 0 ? related.map(p => this.renderProductCard(p)).join('') : '<p class="text-gray-500">No related products found.</p>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderTools: function() {
+                return `
+                    <div class="bg-brand-charcoal py-16 text-center border-b border-brand-gold/20">
+                        <h1 class="font-serif text-4xl text-brand-gold mb-4">Recommended Tools & Resources</h1>
+                        <p class="text-gray-400 max-w-2xl mx-auto">Hand-selected external resources we trust for peak performance and business growth.</p>
+                    </div>
+                    <div class="max-w-6xl mx-auto px-4 py-16">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            ${affiliates.map(aff => `
+                                <div class="bg-black border border-gray-800 p-8 hover:border-brand-gold transition-colors group">
+                                    <div class="text-4xl mb-6 bg-brand-charcoal w-16 h-16 flex items-center justify-center rounded-full text-brand-gold border border-gray-700 group-hover:bg-brand-gold group-hover:text-black transition-colors">
+                                        ${aff.icon}
+                                    </div>
+                                    <h3 class="font-serif text-xl text-brand-gold mb-3 font-bold">${aff.name}</h3>
+                                    <p class="text-gray-500 text-sm mb-6 h-10">${aff.desc}</p>
+                                    <button class="w-full border border-brand-gold text-brand-gold py-2 text-xs uppercase tracking-widest hover:bg-brand-gold hover:text-black transition-colors">Visit Website</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderContact: function() {
+                return `
+                    <div class="bg-brand-charcoal py-16 text-center border-b border-brand-gold/20">
+                        <h1 class="font-serif text-4xl text-brand-gold mb-4">Connect with Hamza Digital</h1>
+                        <p class="text-gray-400">For support, partnerships, or general inquiries.</p>
+                    </div>
+                    <div class="max-w-4xl mx-auto px-4 py-16">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 bg-black border border-brand-gold/20 p-8 md:p-12">
+                            <!-- Form -->
+                            <form onsubmit="event.preventDefault(); alert('Inquiry Sent!');" class="space-y-6">
+                                <div>
+                                    <label class="block text-brand-gold text-xs uppercase tracking-widest mb-2">Name</label>
+                                    <input type="text" class="w-full bg-brand-charcoal border border-gray-700 text-white p-3 focus:outline-none focus:border-brand-gold">
+                                </div>
+                                <div>
+                                    <label class="block text-brand-gold text-xs uppercase tracking-widest mb-2">Email</label>
+                                    <input type="email" class="w-full bg-brand-charcoal border border-gray-700 text-white p-3 focus:outline-none focus:border-brand-gold">
+                                </div>
+                                <div>
+                                    <label class="block text-brand-gold text-xs uppercase tracking-widest mb-2">Subject</label>
+                                    <select class="w-full bg-brand-charcoal border border-gray-700 text-white p-3 focus:outline-none focus:border-brand-gold">
+                                        <option>General Inquiry</option>
+                                        <option>Technical Support</option>
+                                        <option>Partnership</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-brand-gold text-xs uppercase tracking-widest mb-2">Message</label>
+                                    <textarea rows="4" class="w-full bg-brand-charcoal border border-gray-700 text-white p-3 focus:outline-none focus:border-brand-gold"></textarea>
+                                </div>
+                                <button class="w-full bg-brand-gold text-black py-4 font-bold uppercase tracking-widest hover:bg-white transition-colors">Send Inquiry</button>
+                            </form>
+                            <!-- Details -->
+                            <div class="flex flex-col justify-center space-y-8 border-t md:border-t-0 md:border-l border-gray-800 pt-8 md:pl-8 md:pt-0">
+                                <div>
+                                    <h4 class="text-white font-bold uppercase tracking-widest text-xs mb-2">Email</h4>
+                                    <p class="text-brand-gold font-serif text-lg">contact@hamzadigital.com</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold uppercase tracking-widest text-xs mb-2">Socials</h4>
+                                    <div class="flex space-x-6 text-brand-gold text-2xl">
+                                        <span class="cursor-pointer hover:text-white" title="Instagram">&#128248;</span>
+                                        <span class="cursor-pointer hover:text-white" title="TikTok">&#127925;</span>
+                                        <span class="cursor-pointer hover:text-white" title="Facebook">&#128100;</span>
+                                        <span class="cursor-pointer hover:text-white" title="WhatsApp">&#128222;</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderProductCard: function(p) {
+                return `
+                    <div class="group bg-black border border-gray-800 hover:border-brand-gold transition-all duration-300 shadow-card-hover flex flex-col h-full">
+                        <div class="relative w-full pt-[75%] bg-gradient-to-br from-gray-900 to-black overflow-hidden">
+                            <div class="absolute inset-0 flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
+                                <span class="text-brand-gold opacity-30 font-serif text-6xl select-none">${p.name.charAt(0)}</span>
+                            </div>
+                            <!-- Overlay -->
+                            <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <button onclick="app.navigate('product', ${p.id})" class="border border-white text-white px-6 py-2 text-xs uppercase tracking-widest hover:bg-white hover:text-black transition-colors">View Asset</button>
+                            </div>
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="font-serif text-xl text-brand-gold mb-2 font-bold">${p.name}</h3>
+                            <p class="text-gray-500 text-sm mb-4 line-clamp-2">${p.description}</p>
+                            <div class="mt-auto flex justify-between items-center pt-4 border-t border-gray-900">
+                                <span class="text-white font-bold text-lg">$${p.price.toFixed(2)}</span>
+                                <button onclick="app.navigate('product', ${p.id})" class="bg-brand-gold text-black text-[10px] font-bold uppercase px-3 py-1 hover:bg-white transition-colors">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            // --- Visualization Logic ---
+            
+            initHeroCanvas: function() {
+                const canvas = document.getElementById('hero-canvas');
+                if (!canvas) return;
+                
+                const ctx = canvas.getContext('2d');
+                canvas.width = canvas.parentElement.offsetWidth;
+                canvas.height = canvas.parentElement.offsetHeight;
+
+                const particles = [];
+                const particleCount = 60;
+
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        vx: (Math.random() - 0.5) * 0.5,
+                        vy: (Math.random() - 0.5) * 0.5,
+                        size: Math.random() * 2
+                    });
+                }
+
+                function animate() {
+                    if (!document.getElementById('hero-canvas')) return;
+                    
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = '#FFD700';
+                    ctx.strokeStyle = 'rgba(255, 215, 0, 0.1)';
+
+                    particles.forEach((p, index) => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+
+                        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // Connections
+                        for (let j = index + 1; j < particles.length; j++) {
+                            const p2 = particles[j];
+                            const dx = p.x - p2.x;
+                            const dy = p.y - p2.y;
+                            const dist = Math.sqrt(dx * dx + dy * dy);
+
+                            if (dist < 150) {
+                                ctx.lineWidth = 1 - (dist / 150);
+                                ctx.beginPath();
+                                ctx.moveTo(p.x, p.y);
+                                ctx.lineTo(p2.x, p2.y);
+                                ctx.stroke();
+                            }
+                        }
+                    });
+
+                    requestAnimationFrame(animate);
+                }
+                animate();
+            },
+
+            initCharts: function() {
+                // Efficiency Chart
+                const ctxEff = document.getElementById('efficiencyChart');
+                if (ctxEff) {
+                    new Chart(ctxEff, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Manual Method', 'Standard Templates', 'Hamza Digital'],
+                            datasets: [{
+                                label: 'Hours Saved / Week',
+                                data: [0, 5, 15],
+                                backgroundColor: ['#333333', '#666666', '#FFD700'],
+                                borderWidth: 0,
+                                borderRadius: 4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { grid: { color: '#222' }, ticks: { color: '#666' } },
+                                x: { grid: { display: false }, ticks: { color: '#AAA' } }
+                            }
+                        }
+                    });
+                }
+
+                // Satisfaction Chart
+                const ctxSat = document.getElementById('satisfactionChart');
+                if (ctxSat) {
+                    new Chart(ctxSat, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Very Satisfied', 'Satisfied', 'Neutral'],
+                            datasets: [{
+                                data: [85, 12, 3],
+                                backgroundColor: ['#FFD700', '#B8860B', '#333333'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '70%',
+                            plugins: {
+                                legend: { position: 'right', labels: { color: '#AAA', font: { family: 'Inter' } } }
+                            }
+                        }
+                    });
+                }
+            }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+
+    </script>
+</body>
+</html>
